@@ -1,41 +1,62 @@
+import { ShieldCheck } from 'lucide-react'
 import { EmptyState, LoadingState, PageHeader } from '../../../shared/components'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
+import { Reveal } from '../../../shared/motion'
 import { ReviewCard } from '../components/ReviewCard'
 import { ReviewForm } from '../components/ReviewForm'
 import { useReviews } from '../hooks/useReviews'
 
 export function ReviewsPage() {
-  usePageTitle('Reviews')
+  usePageTitle(
+    'Reviews',
+    'Moderated peer and collaborator feedback for Liam Victor Sirbon.',
+  )
   const { reviews, loading } = useReviews()
 
   return (
     <section className="page inner-page">
       <PageHeader
-        eyebrow="REVIEWS"
+        eyebrow="COLLABORATOR REVIEWS"
         title="Peer & collaborator feedback."
-        intro="Verified feedback from project collaborators, classmates and clients. All submitted reviews are moderated before publication."
+        displayTitle={
+          <>
+            Peer &amp; collaborator <em>feedback</em>.
+          </>
+        }
+        intro="Authentic notes from project teammates, classmates, and collaborators. Every submission is stored in Cloudflare D1 and moderated prior to publication."
+        aside={
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <span className="status-badge status-private">
+              <ShieldCheck size={13} aria-hidden="true" /> Moderated ledger
+            </span>
+          </div>
+        }
       />
 
-      {loading ? (
-        <LoadingState label="Loading reviews…" />
-      ) : reviews.length === 0 ? (
-        <EmptyState message="No approved reviews are published yet. You can submit feedback below." />
-      ) : (
-        <div className="reviews-grid">
-          {reviews.map((item) => <ReviewCard key={item.id} item={item} />)}
-        </div>
-      )}
+      <div style={{ marginTop: 32 }}>
+        {loading ? (
+          <LoadingState label="Loading approved reviews…" />
+        ) : reviews.length === 0 ? (
+          <EmptyState message="No approved reviews are published yet. Worked with Liam on a university build or software project? Share the first review below." />
+        ) : (
+          <div className="reviews-grid">
+            {reviews.map((item, idx) => (
+              <ReviewCard key={item.id} item={item} index={idx} />
+            ))}
+          </div>
+        )}
+      </div>
 
-      <div className="form-section">
+      <Reveal className="form-section">
         <div>
-          <p className="eyebrow">SUBMIT A REVIEW</p>
+          <p className="eyebrow">SUBMIT FEEDBACK</p>
           <h2>Share your experience.</h2>
           <p className="section-subcopy">
-            Worked with Liam on a project or coursework team? Leave an honest note about the collaboration.
+            Collaborated with Liam on coursework, group leadership, or a software build? Leave a concise, honest note below.
           </p>
         </div>
         <ReviewForm />
-      </div>
+      </Reveal>
     </section>
   )
 }

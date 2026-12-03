@@ -1,4 +1,9 @@
-export type ProjectKind = 'University group project' | 'Database design assignment' | 'Published project'
+export type ProjectKind =
+  | 'Full-stack web application'
+  | 'Mobile & backend application'
+  | 'Full-stack web platform'
+  | 'Frontend & cloud application'
+  | 'Published repository'
 
 export interface PublicProject {
   id: string
@@ -28,4 +33,7 @@ export interface CaseStudy {
   featured: boolean
   repositoryUrl?: string
   demoUrl?: string
+  screenshotUrl?: string
+  screenshotAlt?: string
+  updatedAt?: string
 }

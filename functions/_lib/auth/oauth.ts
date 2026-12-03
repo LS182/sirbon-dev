@@ -15,10 +15,9 @@ import {
   readOAuthCookie,
 } from '../security/cookies'
 import { constantTimeEqual, randomToken, sha256 } from '../security/crypto'
-import { isExpiredSqlTimestamp, verifyAdministratorAccount } from './session'
+import { isExpiredSqlTimestamp, verifyAdministratorAccount, verifyAdministratorEmail } from './session'
 
 const OAUTH_CALLBACK_PATH = '/api/auth/github/callback'
-const OAUTH_SCOPE = 'read:user'
 
 export async function initiateGitHubOAuth(request: Request, env: Env): Promise<Response> {
   if (!env.GITHUB_APP_CLIENT_ID) {
@@ -34,11 +33,12 @@ export async function initiateGitHubOAuth(request: Request, env: Env): Promise<R
 
   const origin = resolveAppOrigin(request, env)
   const redirectUri = new URL(OAUTH_CALLBACK_PATH, origin)
+  const scope = env.ADMIN_EMAIL?.trim() ? 'read:user user:email' : 'read:user'
 
   const authorizeUrl = new URL('https://github.com/login/oauth/authorize')
   authorizeUrl.searchParams.set('client_id', env.GITHUB_APP_CLIENT_ID)
   authorizeUrl.searchParams.set('redirect_uri', redirectUri.toString())
-  authorizeUrl.searchParams.set('scope', OAUTH_SCOPE)
+  authorizeUrl.searchParams.set('scope', scope)
   authorizeUrl.searchParams.set('state', state)
 
   return redirect(authorizeUrl.toString(), [buildOAuthStateCookie(request, state)])
@@ -90,7 +90,10 @@ export async function handleGitHubOAuthCallback(request: Request, env: Env): Pro
     return json({ error: 'GitHub authorization failed' }, 401)
   }
 
-  const tokenResult = await tokenResponse.json().catch(() => ({})) as { access_token?: string; error?: string }
+  const tokenResult = (await tokenResponse.json().catch(() => ({}))) as {
+    access_token?: string
+    error?: string
+  }
   if (!tokenResult.access_token) {
     return json({ error: 'GitHub authorization failed' }, 401)
   }
@@ -106,7 +109,7 @@ export async function handleGitHubOAuthCallback(request: Request, env: Env): Pro
     return json({ error: 'Unable to verify GitHub identity' }, 401)
   }
 
-  const githubUser = await userResponse.json() as { id?: number; login?: string }
+  const githubUser = (await userResponse.json()) as { id?: number; login?: string }
   if (typeof githubUser.id !== 'number' || typeof githubUser.login !== 'string') {
     return json({ error: 'Unable to verify GitHub identity' }, 401)
   }
@@ -114,6 +117,30 @@ export async function handleGitHubOAuthCallback(request: Request, env: Env): Pro
   const accountId = String(githubUser.id)
   if (!verifyAdministratorAccount(accountId, env.ADMIN_GITHUB_ACCOUNT_ID)) {
     return json({ error: 'Forbidden' }, 403)
+  }
+
+  // When ADMIN_EMAIL is configured, also enforce verified email match against GitHub's /user/emails
+  if (env.ADMIN_EMAIL?.trim()) {
+    const emailsRes = await fetch('https://api.github.com/user/emails', {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${tokenResult.access_token}`,
+        'User-Agent': 'sirbon-dev',
+      },
+    })
+    if (!emailsRes.ok) {
+      return json({ error: 'Forbidden' }, 403)
+    }
+    const emails = (await emailsRes.json().catch(() => [])) as Array<{
+      email?: string
+      verified?: boolean
+    }>
+    const hasVerifiedAdminEmail = emails.some((entry) =>
+      verifyAdministratorEmail(entry.email, Boolean(entry.verified), env.ADMIN_EMAIL),
+    )
+    if (!hasVerifiedAdminEmail) {
+      return json({ error: 'Forbidden' }, 403)
+    }
   }
 
   await upsertAdministrator(env.DB, accountId, githubUser.login)

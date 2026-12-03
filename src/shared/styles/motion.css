@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Cohesive Motion System (Quick, Directional, Compositor-Safe)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-out-forward 180ms var(--ease-standard) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: vt-in-forward 280ms var(--ease-out-expo) both;
+  }
+
+  :root[data-nav-direction="back"]::view-transition-old(root) {
+    animation-name: vt-out-back;
+  }
+
+  :root[data-nav-direction="back"]::view-transition-new(root) {
+    animation-name: vt-in-back;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes vt-out-forward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+}
+
+@keyframes vt-in-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vt-out-back {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(10px, 0, 0);
+  }
+}
+
+@keyframes vt-in-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.route-stage {
+  min-height: 60vh;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports not (view-transition-name: none) {
+    .route-stage {
+      animation: route-stage-in 280ms var(--ease-out-expo) both;
+    }
+  }
+}
+
+@keyframes route-stage-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Masked Word & Character Hero Reveal */
+.split-root {
+  display: inline;
+}
+
+.split-word-group {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.split-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.split-unit {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .split-unit {
+    opacity: 0;
+    transform: translate3d(0, 104%, 0);
+    animation: split-rise 560ms var(--ease-out-expo) forwards;
+    animation-delay: var(--reveal-delay, 0ms);
+    will-change: transform, opacity;
+  }
+}
+
+@keyframes split-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 104%, 0);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Scroll-Triggered Reveals (Permanent Once Visible) */
+.reveal-block {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-block.reveal-up {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    transition:
+      opacity 520ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+      transform 520ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+  }
+
+  .reveal-block.reveal-fade {
+    opacity: 0;
+    transition: opacity 460ms var(--ease-out-quart) var(--reveal-delay, 0ms);
+  }
+
+  .reveal-block.reveal-scale {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.988);
+    transition:
+      opacity 540ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+      transform 540ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+  }
+
+  .reveal-block.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* Image & Screenshot Clip-Mask Reveal */
+  .media-mask {
+    clip-path: inset(6% 0 6% 0 round var(--radius-sm));
+    transform: scale(1.02);
+    transition:
+      clip-path 620ms var(--ease-out-expo),
+      transform 620ms var(--ease-out-expo);
+  }
+
+  .is-visible .media-mask,
+  .media-mask.is-visible {
+    clip-path: inset(0 0 0 0 round var(--radius-sm));
+    transform: scale(1);
+  }
+}
+
+/* Magnetic Fine-Pointer Wrapper */
+.magnetic-wrap {
+  display: inline-flex;
+  transition: transform 240ms var(--ease-out-quart);
+  will-change: transform;
+}
+
+/* Animated Inline Action Link */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-primary);
+  font-weight: 600;
+  font-size: var(--text-small);
+  padding-bottom: 3px;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-tertiary);
+  transform: scaleX(0.32);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-out-expo), background-color 180ms ease;
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  background: var(--color-secondary);
+}
+
+.editorial-link svg {
+  transition: transform 220ms var(--ease-out-expo);
+}
+
+.editorial-link:hover svg {
+  transform: translate3d(2px, -2px, 0);
+}
+
+/* Progressive Section Rule */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes rule-draw {
+      from {
+        transform: scaleX(0.12);
+        opacity: 0.4;
+      }
+      to {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    .scroll-rule {
+      transform-origin: left center;
+      animation: rule-draw auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+.spin {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin 850ms linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

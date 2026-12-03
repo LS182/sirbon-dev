@@ -3,8 +3,10 @@ import { apiRequest } from '../../../shared/api/client'
 import type {
   AdminEnquiryRecord,
   AdminOverviewData,
+  AdminPrivacyRequestRecord,
   AdminProjectsResponse,
   AdminReviewRecord,
+  AdminUserRecord,
   SyncRecord,
   SyncSummaryResult,
 } from '../types/admin'
@@ -26,10 +28,10 @@ export function fetchAdminProjects(options?: { autoSync?: boolean }): Promise<Ad
 }
 
 export function triggerRepositorySync(csrfToken: string): Promise<SyncSummaryResult> {
-  return apiRequest<SyncSummaryResult>(
-    '/api/admin/projects/sync',
-    { method: 'POST', headers: mutationHeaders(csrfToken) },
-  )
+  return apiRequest<SyncSummaryResult>('/api/admin/projects/sync', {
+    method: 'POST',
+    headers: mutationHeaders(csrfToken),
+  })
 }
 
 export function updateAdminProjectRecord(slug: string, payload: ProjectUpdate, csrfToken: string) {
@@ -76,6 +78,41 @@ export function moderateReviewRecord(
     method: 'PATCH',
     headers: mutationHeaders(csrfToken),
     body: JSON.stringify({ id, status }),
+  })
+}
+
+export async function fetchAdminUsers(): Promise<AdminUserRecord[]> {
+  const data = await apiRequest<{ users: AdminUserRecord[] }>('/api/admin/users')
+  return data.users
+}
+
+export function updateAdminUserStatusRecord(
+  userId: string,
+  status: 'active' | 'disabled',
+  csrfToken: string,
+) {
+  return apiRequest<{ updated: boolean }>('/api/admin/users', {
+    method: 'PATCH',
+    headers: mutationHeaders(csrfToken),
+    body: JSON.stringify({ userId, status }),
+  })
+}
+
+export async function fetchAdminPrivacyRequests(): Promise<AdminPrivacyRequestRecord[]> {
+  const data = await apiRequest<{ requests: AdminPrivacyRequestRecord[] }>('/api/admin/privacy-requests')
+  return data.requests
+}
+
+export function updateAdminPrivacyRequestRecord(
+  id: string,
+  status: 'pending' | 'in_progress' | 'completed' | 'rejected',
+  adminNote: string,
+  csrfToken: string,
+) {
+  return apiRequest<{ updated: boolean }>('/api/admin/privacy-requests', {
+    method: 'PATCH',
+    headers: mutationHeaders(csrfToken),
+    body: JSON.stringify({ id, status, adminNote }),
   })
 }
 

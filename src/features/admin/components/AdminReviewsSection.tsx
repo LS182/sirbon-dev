@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react'
 import { EmptyState } from '../../../shared/components'
 import { formatShortDate } from '../../../shared/utils/format'
 import type { AdminReviewRecord } from '../types/admin'
@@ -11,7 +12,13 @@ interface AdminReviewsSectionProps {
 export function AdminReviewsSection({ reviews, busy, onModerate }: AdminReviewsSectionProps) {
   return (
     <>
-      <h1>Review moderation</h1>
+      <div className="dashboard-heading">
+        <div>
+          <p className="eyebrow">MODERATION QUEUE</p>
+          <h1 style={{ marginTop: 8 }}>Review moderation</h1>
+        </div>
+      </div>
+
       {reviews.length === 0 ? (
         <EmptyState message="No reviews submitted yet." />
       ) : (
@@ -20,7 +27,17 @@ export function AdminReviewsSection({ reviews, busy, onModerate }: AdminReviewsS
             <article key={item.id}>
               <div>
                 <div className="admin-title-row">
-                  <strong>{item.name} · {item.rating}/5</strong>
+                  <strong>{item.name}</strong>
+                  <span className="stars" aria-label={`${item.rating} out of 5`}>
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        size={13}
+                        aria-hidden="true"
+                        fill={s <= item.rating ? 'currentColor' : 'none'}
+                      />
+                    ))}
+                  </span>
                   <span className={`status-badge status-${item.status}`}>{item.status}</span>
                 </div>
                 <p>{item.review}</p>

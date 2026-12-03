@@ -1,6 +1,7 @@
 import { projectUpdateSchema } from '../../../../shared/schemas'
 import { requireSession } from '../../../_lib/auth/session'
 import type { Env } from '../../../_lib/config/env'
+import { recordAdminAuditLog } from '../../../_lib/database/audit'
 import { findProjectMetaBySlug, updateAdminProject } from '../../../_lib/database/projects'
 import { json, methodNotAllowed } from '../../../_lib/http/response'
 
@@ -38,5 +39,16 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   await updateAdminProject(context.env.DB, slug, parsed.data)
+  await recordAdminAuditLog(context.env.DB, {
+    actorEmail: auth.session.adminEmail || auth.session.githubLogin,
+    action: 'project.update',
+    targetType: 'project',
+    targetId: slug,
+    metadata: {
+      published: parsed.data.published,
+      featured: parsed.data.featured,
+      excluded: parsed.data.excluded,
+    },
+  })
   return json({ updated: true })
 }

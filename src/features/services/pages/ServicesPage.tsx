@@ -1,40 +1,49 @@
 import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { PageHeader } from '../../../shared/components'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
+import { Reveal, TransitionLink } from '../../../shared/motion'
 import { profile } from '../../about'
 import { skillGroups } from '../../skills'
 
 export function ServicesPage() {
-  usePageTitle('Focus & Capabilities')
+  usePageTitle('Focus & Capabilities', profile.direction)
 
   return (
     <section className="page inner-page services-page">
       <PageHeader
         eyebrow="FOCUS & CAPABILITIES"
         title="Areas of development work."
+        displayTitle={
+          <>
+            Areas of practical <em>software engineering</em>.
+          </>
+        }
         intro={profile.direction}
       />
 
       <div className="capability-list">
         {skillGroups.map((group, index) => (
-          <article className="capability-row" key={group.id}>
+          <Reveal className="capability-row" as="article" key={group.id} delayMs={index * 60}>
             <span className="index-number">{String(index + 1).padStart(2, '0')}</span>
             <h2>{group.title}</h2>
-            <p>{group.items.join(' · ')}</p>
-          </article>
+            <div>
+              <p>{group.summary}</p>
+              <p className="mono-meta" style={{ marginTop: 8 }}>{group.items.join(' · ')}</p>
+            </div>
+          </Reveal>
         ))}
       </div>
 
-      <div className="cta-strip">
+      <Reveal className="cta-strip">
         <div>
+          <p className="eyebrow">ENQUIRIES</p>
           <h2>Interested in collaborating or discussing a role?</h2>
           <p>Use the contact form to share an opportunity, project scope or technical question.</p>
         </div>
-        <Link className="button primary" to="/contact">
+        <TransitionLink className="button primary" to="/contact">
           Get in touch <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
+        </TransitionLink>
+      </Reveal>
     </section>
   )
 }

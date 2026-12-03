@@ -13,7 +13,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     githubOAuthConfigured: status.oauthConfigured,
     githubAppConfigured: status.oauthConfigured,
     githubInstallationConfigured: status.appInstallationConfigured,
+    googleOAuthConfigured: status.googleOAuthConfigured,
+    adminEmailConfigured: status.adminEmailConfigured,
     adminAllowlistConfigured: status.adminAllowlistConfigured,
+    emailDeliveryConfigured: status.emailDeliveryConfigured,
     notificationWebhookConfigured: status.notificationWebhookConfigured,
   })
 }

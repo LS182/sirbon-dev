@@ -1,63 +1,118 @@
-import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowRight, GraduationCap, Users } from 'lucide-react'
 import { PageHeader, PortraitCard } from '../../../shared/components'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
+import { Magnetic, Reveal, TransitionLink } from '../../../shared/motion'
+import { education, experience } from '../../experience'
 import { engineeringPrinciples } from '../data/profile'
 
 export function AboutPage() {
-  usePageTitle('About')
+  usePageTitle(
+    'About',
+    'Background, CPUT IT Applications Development studies, and software engineering approach of Liam Victor Sirbon in Cape Town.',
+  )
 
   return (
     <section className="page inner-page about-page">
       <PageHeader
         eyebrow="ABOUT LIAM"
         title="Learning by building, from the data layer outward."
+        displayTitle={
+          <>
+            Learning by building, from the <em>data layer</em> outward.
+          </>
+        }
+        intro="Based in Cape Town, South Africa — focused on full-stack web engineering, clean relational schemas, and practical software applications."
         aside={<PortraitCard compact />}
       />
 
-      <div className="about-columns">
-        <div>
-          <h2>My direction</h2>
+      <div className="about-editorial-grid">
+        <Reveal as="article" className="about-editorial-card">
+          <span className="index-number">01 / BACKGROUND &amp; DIRECTION</span>
+          <h2>Engineering grounded in systems</h2>
           <p>
-            I am Liam Victor Sirbon, a software engineering student based in Cape Town. I work across web applications, APIs, databases and mobile development, and I am most interested in how separate parts of a system fit together.
+            I am Liam Victor Sirbon, a software developer and IT Applications Development student based in Cape Town. I work across web applications, REST APIs, relational databases, and mobile interfaces, with a strong interest in how separate layers of a system fit together reliably.
           </p>
           <p>
-            At CPUT, I completed a Higher Certificate in 2024 and am pursuing a Diploma in IT Applications Development, expected in 2027. My studies and projects have given me practical experience with React, TypeScript, JavaScript, Java, Python, C++, Spring Boot, Flutter/Dart, MySQL and Linux.
+            At Cape Peninsula University of Technology (CPUT), I completed a Higher Certificate in 2024 and am completing my Diploma in IT Applications Development (2025–2027). Through coursework and independent projects, I build with Java, TypeScript, JavaScript, Python, C++, React, Spring Boot, Flutter/Dart, PHP, MySQL, Cloudflare, Docker, and Linux.
           </p>
-        </div>
-        <div>
-          <h2>How I work</h2>
+        </Reveal>
+
+        <Reveal as="article" className="about-editorial-card" delayMs={100}>
+          <span className="index-number">02 / HOW I WORK</span>
+          <h2>Clarity before complexity</h2>
           <p>
-            I start with the actual problem: what information needs to move through the system, who needs to use it and where the design could break. That leads into database structure, application boundaries and deployment decisions.
+            I begin every build with the actual problem: what data moves through the system, who relies on it, and where assumptions could fail. Defining entities and API contracts early makes both the backend and the user interface cleaner to build and maintain.
           </p>
           <p>
-            I have worked as a class representative and group leader. Those roles taught me to communicate clearly, divide work fairly and keep a team moving through incomplete or changing requirements.
+            Alongside technical implementation, working as a university class representative and project group leader taught me how to coordinate teams, translate requirements into concrete tasks, and communicate clearly under deadlines.
           </p>
-        </div>
+        </Reveal>
       </div>
 
-      <div className="principles">
-        {engineeringPrinciples.map((principle) => (
-          <article key={principle.number} className="principle-item">
+      <div className="principles" aria-label="Engineering principles">
+        {engineeringPrinciples.map((principle, idx) => (
+          <Reveal key={principle.number} as="article" className="principle-item" delayMs={idx * 90}>
             <span className="index-number">{principle.number}</span>
-            <h2>{principle.title}</h2>
+            <h3>{principle.title}</h3>
             <p>{principle.description}</p>
-          </article>
+          </Reveal>
         ))}
       </div>
 
-      <div className="cta-strip">
+      <div className="timeline-layout" style={{ marginTop: 64 }}>
+        <Reveal>
+          <h2 className="column-heading">
+            <GraduationCap size={20} aria-hidden="true" /> Academic foundation
+          </h2>
+          <div className="timeline">
+            {education.map((item) => (
+              <article key={item.title}>
+                <time>{item.period}</time>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p className="timeline-place">{item.institution}</p>
+                  <p>{item.detail}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal delayMs={100}>
+          <h2 className="column-heading">
+            <Users size={20} aria-hidden="true" /> Leadership &amp; collaboration
+          </h2>
+          <div className="timeline">
+            {experience.map((item) => (
+              <article key={item.title}>
+                <time>{item.period}</time>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+
+      <Reveal className="cta-strip">
         <div>
-          <h2>Want to see how this translates into real work?</h2>
-          <p>Browse documented university projects and relational database case studies.</p>
+          <p className="eyebrow">NEXT STEP</p>
+          <h2>Want to see how this translates into documented work?</h2>
+          <p>Explore engineering case studies, normalized database diagrams, and synchronized GitHub repositories.</p>
         </div>
         <div className="actions-inline">
-          <Link className="button primary" to="/projects">
-            Explore projects <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <Link className="button" to="/experience">Education &amp; leadership</Link>
+          <Magnetic>
+            <TransitionLink className="button primary" to="/projects">
+              Explore projects <ArrowRight size={16} aria-hidden="true" />
+            </TransitionLink>
+          </Magnetic>
+          <TransitionLink className="button" to="/contact">
+            Contact Liam
+          </TransitionLink>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

@@ -45,10 +45,25 @@ export async function getAdminOverviewStats(db: D1Database) {
     db.prepare('SELECT * FROM repository_sync_history ORDER BY started_at DESC LIMIT 1'),
   ])
 
+  let userCount = 0
+  let pendingPrivacyCount = 0
+  try {
+    const [usersRes, privacyRes] = await db.batch([
+      db.prepare('SELECT COUNT(*) count FROM users'),
+      db.prepare("SELECT COUNT(*) count FROM privacy_requests WHERE status = 'pending'"),
+    ])
+    userCount = (usersRes.results?.[0] as { count?: number } | undefined)?.count || 0
+    pendingPrivacyCount = (privacyRes.results?.[0] as { count?: number } | undefined)?.count || 0
+  } catch {
+    // Fallback to 0 before additive migration 0003 is applied
+  }
+
   return {
     projectCount: (projects.results?.[0] as { count?: number } | undefined)?.count || 0,
     newEnquiryCount: (enquiries.results?.[0] as { count?: number } | undefined)?.count || 0,
     pendingReviewCount: (reviews.results?.[0] as { count?: number } | undefined)?.count || 0,
+    userCount,
+    pendingPrivacyCount,
     lastSync: ((sync.results?.[0] as unknown) as SyncHistoryRow | undefined) || null,
   }
 }

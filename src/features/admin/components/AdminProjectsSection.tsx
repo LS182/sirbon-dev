@@ -1,4 +1,4 @@
-import { Globe, Lock, RefreshCw, Search } from 'lucide-react'
+import { Globe, Lock, RefreshCw, Search, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ProjectUpdate } from '../../../../shared/schemas'
 import { EmptyState, ErrorBanner } from '../../../shared/components'
@@ -60,7 +60,9 @@ export function AdminProjectsSection({
           project.public_name || '',
           project.repository_full_name || '',
           project.language || '',
-        ].join(' ').toLowerCase()
+        ]
+          .join(' ')
+          .toLowerCase()
         return haystack.includes(q)
       }
       return true
@@ -79,7 +81,8 @@ export function AdminProjectsSection({
     <>
       <div className="dashboard-heading">
         <div>
-          <h1>Repositories</h1>
+          <p className="eyebrow">GITHUB SYNCHRONIZATION</p>
+          <h1 style={{ marginTop: 8 }}>Repositories</h1>
           <p className="dashboard-subtitle">
             {lastSync
               ? `Last sync (${lastSync.status}): ${lastSync.repository_count} discovered (${lastSync.public_count} public, ${lastSync.private_count} private) · ${formatShortDate(lastSync.completed_at || lastSync.started_at)}`
@@ -115,9 +118,12 @@ export function AdminProjectsSection({
           <input
             id="admin-repo-search"
             type="search"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter by repository name…"
+            placeholder="Filter by repository or language…"
           />
         </search>
       </div>
@@ -136,9 +142,9 @@ export function AdminProjectsSection({
             const isEditing = editingSlug === project.slug
             const currentTechs = parseTechnologies(project.technologies)
             const hasApprovedPrivateCopy = Boolean(
-              project.public_name?.trim()
-              && project.public_summary?.trim()
-              && project.public_description?.trim(),
+              project.public_name?.trim() &&
+              project.public_summary?.trim() &&
+              project.public_description?.trim(),
             )
 
             const basePayload: ProjectUpdate = {
@@ -169,6 +175,11 @@ export function AdminProjectsSection({
                       <span className={isPublished && !isExcluded ? 'status-badge status-approved' : 'status-badge'}>
                         {isPublished && !isExcluded ? 'Published' : isExcluded ? 'Excluded' : 'Unpublished'}
                       </span>
+                      {isFeatured && (
+                        <span className="status-badge status-new">
+                          <Star size={10} aria-hidden="true" /> Featured
+                        </span>
+                      )}
                     </div>
                     <small>
                       {project.repository_full_name || 'Local record'}
@@ -209,7 +220,13 @@ export function AdminProjectsSection({
                       disabled={busy}
                       className={isFeatured ? 'active' : ''}
                       aria-pressed={isFeatured}
-                      onClick={() => void onUpdateProject(project.slug, { ...basePayload, featured: !isFeatured }, 'Featured status updated.')}
+                      onClick={() =>
+                        void onUpdateProject(
+                          project.slug,
+                          { ...basePayload, featured: !isFeatured },
+                          'Featured status updated.',
+                        )
+                      }
                     >
                       Featured
                     </button>
@@ -218,7 +235,13 @@ export function AdminProjectsSection({
                       disabled={busy}
                       className={isExcluded ? 'active' : ''}
                       aria-pressed={isExcluded}
-                      onClick={() => void onUpdateProject(project.slug, { ...basePayload, excluded: !isExcluded, published: !isExcluded ? false : isPublished }, 'Exclusion status updated.')}
+                      onClick={() =>
+                        void onUpdateProject(
+                          project.slug,
+                          { ...basePayload, excluded: !isExcluded, published: !isExcluded ? false : isPublished },
+                          'Exclusion status updated.',
+                        )
+                      }
                     >
                       Excluded
                     </button>
@@ -302,8 +325,13 @@ export function AdminProjectsSection({
                         </div>
                       </>
                     )}
-                    <div className="actions full">
-                      <button type="submit" className="button primary" disabled={busy}>Save details</button>
+                    <div className="actions full" style={{ marginTop: 8 }}>
+                      <button type="submit" className="button primary" disabled={busy}>
+                        Save details
+                      </button>
+                      <button type="button" className="button subtle" onClick={() => setEditingSlug(null)}>
+                        Cancel
+                      </button>
                     </div>
                   </form>
                 )}

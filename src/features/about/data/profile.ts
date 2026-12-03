@@ -1,27 +1,31 @@
 export const profile = {
   name: 'Liam Victor Sirbon',
   location: 'Cape Town, Western Cape, South Africa',
-  identity: 'Software engineering student and full-stack developer',
+  portraitUrl: '/images/liam-sirbon.jpg',
+  identity: 'Software developer and IT Applications Development student',
   introduction:
-    'I build practical web, mobile and database applications, with experience across React, Java, Python and application infrastructure. I am completing my IT studies at CPUT while developing systems that are clear, maintainable and useful.',
+    'I build practical web, Android, and backend software using TypeScript, React, Java, Spring Boot, PHP, and relational databases. I am completing my Diploma in IT Applications Development at CPUT in Cape Town.',
   direction:
-    'I am working toward a career in software engineering, with interests in full-stack application development, databases and dependable deployment workflows.',
+    'I am focused on full-stack and backend software engineering, building applications with clear data models, reliable APIs, and straightforward deployment.',
 } as const
 
 export const engineeringPrinciples = [
   {
     number: '01',
-    title: 'Understand the problem',
-    description: 'Clarify requirements and data before choosing an implementation.',
+    title: 'Start with the data model',
+    description:
+      'Clarify entities, constraints, and permissions first so both the API and user interface stay predictable.',
   },
   {
     number: '02',
-    title: 'Build the full path',
-    description: 'Consider interface, backend, database and deployment as one system.',
+    title: 'Own the full request path',
+    description:
+      'Treat client state, HTTP validation, authentication, database queries, and hosting configuration as one connected system.',
   },
   {
     number: '03',
-    title: 'Keep learning',
-    description: 'Use each project to improve engineering judgment and practical execution.',
+    title: 'Ship clear, maintainable code',
+    description:
+      'Prefer explicit types, small modules, and real error handling over clever shortcuts that are hard to debug later.',
   },
 ] as const

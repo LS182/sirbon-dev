@@ -1,6 +1,7 @@
 import { enquiryStatusUpdateSchema } from '../../../shared/schemas'
 import { requireSession } from '../../_lib/auth/session'
 import type { Env } from '../../_lib/config/env'
+import { recordAdminAuditLog } from '../../_lib/database/audit'
 import { listAdminEnquiries, updateEnquiryStatus } from '../../_lib/database/enquiries'
 import { json, methodNotAllowed } from '../../_lib/http/response'
 
@@ -20,6 +21,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     if (!parsed.success) return json({ error: 'Invalid enquiry update' }, 400)
 
     await updateEnquiryStatus(context.env.DB, parsed.data.id, parsed.data.status)
+    await recordAdminAuditLog(context.env.DB, {
+      actorEmail: auth.session.adminEmail || auth.session.githubLogin,
+      action: `enquiry.status.${parsed.data.status}`,
+      targetType: 'enquiry',
+      targetId: parsed.data.id,
+    })
     return json({ updated: true })
   }
 

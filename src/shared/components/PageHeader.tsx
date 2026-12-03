@@ -1,29 +1,33 @@
+import type { ReactNode } from 'react'
+import { Reveal } from '../motion'
+
 interface PageHeaderProps {
   eyebrow: string
   title: string
+  displayTitle?: ReactNode
   intro?: string
-  aside?: React.ReactNode
+  aside?: ReactNode
 }
 
-export function PageHeader({ eyebrow, title, intro, aside }: PageHeaderProps) {
+export function PageHeader({ eyebrow, title, displayTitle, intro, aside }: PageHeaderProps) {
   if (aside) {
     return (
-      <header className="page-header page-header-split">
+      <Reveal as="header" className="page-header page-header-split" variant="up">
         <div>
           <p className="eyebrow">{eyebrow}</p>
-          <h1>{title}</h1>
+          <h1>{displayTitle ?? title}</h1>
           {intro && <p className="page-intro">{intro}</p>}
         </div>
         {aside}
-      </header>
+      </Reveal>
     )
   }
 
   return (
-    <header className="page-header">
+    <Reveal as="header" className="page-header" variant="up">
       <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
+      <h1>{displayTitle ?? title}</h1>
       {intro && <p className="page-intro">{intro}</p>}
-    </header>
+    </Reveal>
   )
 }

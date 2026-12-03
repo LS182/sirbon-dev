@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import { ApiError } from '../../../shared/api/client'
 import { fetchAdminAuthStatus, logoutAdmin } from '../services/authApi'
 
 export function useAdminAuth() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [githubLogin, setGithubLogin] = useState('')
   const [csrfToken, setCsrfToken] = useState('')
 
@@ -10,11 +12,13 @@ export function useAdminAuth() {
     try {
       const status = await fetchAdminAuthStatus()
       setAuthenticated(status.authenticated)
+      setForbidden(false)
       setGithubLogin(status.githubLogin || '')
       setCsrfToken(status.csrfToken || '')
       return status
-    } catch {
+    } catch (issue) {
       setAuthenticated(false)
+      setForbidden(issue instanceof ApiError && issue.status === 403)
       setGithubLogin('')
       setCsrfToken('')
       return null
@@ -33,6 +37,7 @@ export function useAdminAuth() {
       await logoutAdmin(csrfToken)
     } finally {
       setAuthenticated(false)
+      setForbidden(false)
       setGithubLogin('')
       setCsrfToken('')
     }
@@ -40,6 +45,7 @@ export function useAdminAuth() {
 
   return {
     authenticated,
+    forbidden,
     githubLogin,
     csrfToken,
     refresh,

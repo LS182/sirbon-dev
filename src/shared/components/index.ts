@@ -1,3 +1,6 @@
+export { Modal } from './Modal'
 export { PageHeader } from './PageHeader'
 export { PortraitCard } from './PortraitCard'
+export { ProjectSchematic } from './ProjectSchematic'
+export { SectionHeader } from './SectionHeader'
 export { EmptyState, ErrorBanner, LoadingState, SuccessBanner } from './StatusFeedback'

@@ -93,9 +93,10 @@ export async function synchronizeRepositories(
       }
     }
 
+    const ownerHandle = githubLogin.includes('@') ? 'LS182' : githubLogin
     const repositories = await fetchGitHubRepositories(env, {
       skipReadmeRepoIds,
-      fallbackOwnerLogin: githubLogin,
+      fallbackOwnerLogin: ownerHandle,
     })
 
     const statements: D1PreparedStatement[] = []
@@ -198,8 +199,9 @@ export async function synchronizeRepositories(
         usedSlugs.add(uniqueSlug)
 
         // Newly discovered repositories are NEVER auto-published.
-        // Private and archived repositories default to excluded=1 until explicitly curated.
-        const initialExcluded = (repo.private || repo.archived) ? 1 : 0
+        // Private, archived, and profile/empty config repositories default to excluded=1 until explicitly curated.
+        const NON_PROJECT_SLUGS = new Set(['ls182', 'liam', 'tee2pin-dinner-club'])
+        const initialExcluded = (repo.private || repo.archived || NON_PROJECT_SLUGS.has(uniqueSlug)) ? 1 : 0
 
         statements.push(
           db.prepare(`
