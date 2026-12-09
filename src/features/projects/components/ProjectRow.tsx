@@ -6,7 +6,7 @@ export function ProjectRow({ project, index }: { project: CaseStudy; index: numb
   return (
     <TransitionLink className="project-row" to={`/projects/${project.slug}`}>
       <div className="project-row-index">
-        {project.kind === 'Published project' ? (
+        {project.kind === 'Published repository' ? (
           <Github size={18} aria-hidden="true" />
         ) : (
           String(index + 1).padStart(2, '0')

@@ -13,29 +13,19 @@ export function ProjectsPage() {
     'Projects',
     'Documented software engineering case studies, relational database models, and synchronized GitHub repositories by Liam Victor Sirbon.',
   )
-  const { allProjects, additionalProjects, loading, error } = usePublicProjects()
+  const { allProjects, loading, error } = usePublicProjects()
   const [activeFilter, setActiveFilter] = useState<string>('All')
 
   const filterOptions = useMemo(() => {
-    const base = [
-      { label: 'All', count: allProjects.length },
-      {
-        label: 'University group project',
-        count: allProjects.filter((p) => p.kind === 'University group project').length,
-      },
-      {
-        label: 'Database design assignment',
-        count: allProjects.filter((p) => p.kind === 'Database design assignment').length,
-      },
-    ]
-    if (additionalProjects.length > 0) {
-      base.push({
-        label: 'Published project',
-        count: additionalProjects.length,
-      })
+    const counts = new Map<string, number>()
+    for (const project of allProjects) {
+      counts.set(project.kind, (counts.get(project.kind) ?? 0) + 1)
     }
-    return base
-  }, [additionalProjects.length, allProjects])
+    return [
+      { label: 'All', count: allProjects.length },
+      ...Array.from(counts.entries(), ([label, count]) => ({ label, count })),
+    ]
+  }, [allProjects])
 
   const visibleProjects = activeFilter === 'All'
     ? allProjects

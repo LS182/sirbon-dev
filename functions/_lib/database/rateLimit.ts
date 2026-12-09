@@ -1,3 +1,12 @@
+export type RateLimitEndpoint =
+  | 'review'
+  | 'enquiry'
+  | 'auth_login'
+  | 'auth_register'
+  | 'auth_forgot_password'
+  | 'auth_resend_verify'
+  | 'privacy_request'
+
 export function isSubmissionRateLimited(count: number | undefined, limit = 5): boolean {
   return (count || 0) >= limit
 }
@@ -5,7 +14,7 @@ export function isSubmissionRateLimited(count: number | undefined, limit = 5): b
 export async function countRecentSubmissions(
   db: D1Database,
   ipHashValue: string,
-  endpoint: 'review' | 'enquiry',
+  endpoint: RateLimitEndpoint,
 ): Promise<number> {
   await db.prepare(
     "DELETE FROM submission_limits WHERE created_at < datetime('now', '-24 hours')",
@@ -21,7 +30,7 @@ export async function countRecentSubmissions(
 export async function recordSubmission(
   db: D1Database,
   ipHashValue: string,
-  endpoint: 'review' | 'enquiry',
+  endpoint: RateLimitEndpoint,
 ): Promise<void> {
   await db.prepare(
     'INSERT INTO submission_limits (id, ip_hash, endpoint) VALUES (?, ?, ?)',
